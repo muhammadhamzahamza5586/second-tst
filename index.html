@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Product Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Product Studio home">
+        <span class="brand-mark" aria-hidden="true">p</span>
+        <span>product<span class="brand-light">studio</span></span>
+      </a>
+      <span class="topbar-label"><span class="status-dot"></span> Your store</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">STORE MANAGEMENT</p>
+          <h1 id="page-title">Products</h1>
+          <p class="intro-copy">Manage your catalog, all in one place.</p>
+        </div>
+        <div class="intro-note"><span aria-hidden="true">✦</span> A little order goes a long way.</div>
+      </section>
+
+      <section class="workspace" aria-label="Product catalog">
+        <aside class="form-panel">
+          <div class="panel-heading">
+            <span class="heading-icon" aria-hidden="true">＋</span>
+            <div>
+              <h2>Add a product</h2>
+              <p>Fill in the details below</p>
+            </div>
+          </div>
+          <form id="product-form">
+            <label for="product-name">Product name</label>
+            <input id="product-name" name="name" type="text" placeholder="e.g. Everyday tote" maxlength="60" required>
+
+            <label for="product-category">Category</label>
+            <select id="product-category" name="category" required>
+              <option value="Accessories">Accessories</option>
+              <option value="Apparel">Apparel</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Home">Home</option>
+            </select>
+
+            <label for="product-price">Price</label>
+            <div class="price-input">
+              <span aria-hidden="true">$</span>
+              <input id="product-price" name="price" type="number" min="0.01" max="999999.99" step="0.01" placeholder="0.00" required>
+            </div>
+
+            <button class="add-button" type="submit"><span aria-hidden="true">＋</span> Add product</button>
+          </form>
+          <p class="form-hint"><span aria-hidden="true">⌁</span> Your changes are reflected instantly.</p>
+        </aside>
+
+        <div class="catalog">
+          <div class="catalog-header">
+            <div>
+              <h2>Your collection <span id="product-count" class="count-badge">0</span></h2>
+              <p id="catalog-caption">A lovely collection in the making</p>
+            </div>
+            <label class="search-box" for="product-search">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="product-search" type="search" placeholder="Search products..." autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+          </div>
+          <div id="product-grid" class="product-grid" aria-live="polite"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <h3 id="empty-title">No products yet</h3>
+            <p id="empty-copy">Add your first product to get your collection started.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Made for the things you make. <span aria-hidden="true">♥</span></footer>
+  </div>
+
+  <script>
+    const starterProducts = [
+      { id: 1, name: "Sunday Market Tote", category: "Accessories", price: 28.00 },
+      { id: 2, name: "Cloud Knit Sweater", category: "Apparel", price: 64.00 },
+      { id: 3, name: "Pebble Bluetooth Speaker", category: "Electronics", price: 42.50 },
+      { id: 4, name: "Slow Morning Mug", category: "Home", price: 18.00 }
+    ];
+
+    const categoryDetails = {
+      Accessories: { icon: "👜", className: "accessories" },
+      Apparel: { icon: "🧶", className: "apparel" },
+      Electronics: { icon: "🎧", className: "electronics" },
+      Home: { icon: "☕", className: "home" }
+    };
+    const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const form = document.querySelector("#product-form");
+    const nameInput = document.querySelector("#product-name");
+    const priceInput = document.querySelector("#product-price");
+    const categoryInput = document.querySelector("#product-category");
+    const searchInput = document.querySelector("#product-search");
+    const grid = document.querySelector("#product-grid");
+    const count = document.querySelector("#product-count");
+    const caption = document.querySelector("#catalog-caption");
+    const emptyState = document.querySelector("#empty-state");
+    const emptyTitle = document.querySelector("#empty-title");
+    const emptyCopy = document.querySelector("#empty-copy");
+    let products = starterProducts;
+
+    function renderProducts() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const visibleProducts = products.filter((product) =>
+        `${product.name} ${product.category}`.toLocaleLowerCase().includes(query)
+      );
+
+      count.textContent = products.length;
+      caption.textContent = products.length === 1
+        ? "One good thing in your collection"
+        : products.length
+          ? "A lovely collection, coming together"
+          : "A lovely collection in the making";
+      grid.replaceChildren();
+
+      visibleProducts.forEach((product) => {
+        const details = categoryDetails[product.category];
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        const artwork = document.createElement("div");
+        artwork.className = `product-art ${details.className}`;
+        artwork.setAttribute("aria-hidden", "true");
+        artwork.textContent = details.icon;
+
+        const content = document.createElement("div");
+        content.className = "product-info";
+        const category = document.createElement("p");
+        category.className = "product-category";
+        category.textContent = product.category;
+        const name = document.createElement("h3");
+        name.className = "product-name";
+        name.textContent = product.name;
+        const footer = document.createElement("div");
+        footer.className = "product-footer";
+        const price = document.createElement("span");
+        price.className = "product-price";
+        price.textContent = currency.format(product.price);
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.setAttribute("aria-label", `Delete ${product.name}`);
+        deleteButton.title = "Delete product";
+        deleteButton.textContent = "×";
+        deleteButton.addEventListener("click", () => {
+          products = products.filter((item) => item.id !== product.id);
+          renderProducts();
+        });
+
+        footer.append(price, deleteButton);
+        content.append(category, name, footer);
+        card.append(artwork, content);
+        grid.append(card);
+      });
+
+      const hasProducts = products.length > 0;
+      const hasMatches = visibleProducts.length > 0;
+      emptyState.hidden = hasMatches;
+      grid.hidden = !hasMatches;
+      if (!hasProducts) {
+        emptyTitle.textContent = "No products yet";
+        emptyCopy.textContent = "Add your first product to get your collection started.";
+      } else if (!hasMatches) {
+        emptyTitle.textContent = "No matching products";
+        emptyCopy.textContent = "Try another name or category.";
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+      if (!name || !Number.isFinite(price) || price <= 0) return;
+
+      products.unshift({
+        id: `${Date.now()}-${Math.random()}`,
+        name,
+        category: categoryInput.value,
+        price
+      });
+      form.reset();
+      renderProducts();
+      nameInput.focus();
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        event.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    renderProducts();
+  </script>
+</body>
+</html>
